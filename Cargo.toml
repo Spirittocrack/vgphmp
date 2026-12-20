@@ -1,0 +1,91 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[workspace]
+members = ["crates/*"]
+# Built with maturin, outside the workspace: cargo test can't link libpython.
+exclude = ["crates/turbojet-python"]
+# Version 3 makes dependency resolution honour rust-version (prefers compatible releases).
+resolver = "3"
+
+[workspace.package]
+version = "0.14.0"
+edition = "2024"
+# sqlx 0.9 (turbojet-sql) needs 1.94. (DiskStorage's session locking, File::try_lock, needs 1.89.)
+rust-version = "1.94"
+license = "Apache-2.0"
+repository = "https://github.com/jrogers/turbojet"
+homepage = "https://jrogers.github.io/turbojet/"
+
+# Benchmarks build as one optimisation unit with fat LTO. With the default 16 codegen units,
+# inlining depends on how code happens to be partitioned, so unrelated edits can shift results by
+# 5-10% and masquerade as regressions. Only `cargo bench` uses this profile.
+[profile.bench]
+codegen-units = 1
+lto = "fat"
+
+# The generated messages without debug info: a tenth off their debug build, and nobody steps
+# through them. Backtraces still name their functions. Only this workspace's builds use it.
+[profile.dev.package.turbojet-fix]
+debug = false
+
+# Lints behind docs/STYLE.md, for the crates that opt in with `[lints] workspace = true` (all but the
+# generated turbojet-fix* crates, whose code is macro invocations).
+[workspace.lints.rust]
+# Deny rather than forbid, so a reviewed exception can `#[allow]` it locally with a reason.
+unsafe_code = "deny"
+# Public types can go in a user's `#[derive(Debug)]` struct.
+missing_debug_implementations = "warn"
+# `--cfg shuttle` builds turbojet's locks and atomics from shuttle, for its concurrency tests.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(shuttle)"] }
+
+[workspace.lints.clippy]
+# A builder's result dropped (`msg.with(tag, value);`) is a bug.
+return_self_not_must_use = "warn"
+# Public functions that return a Result say when they fail.
+missing_errors_doc = "warn"
+# Thresholds are in clippy.toml.
+too_many_lines = "warn"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+cast_lossless = "warn"
+
+[workspace.dependencies]
+# Times and dates. Only the core here; turbojet turns on the time zone database for schedules.
+jiff = { version = "1.0.1", default-features = false, features = ["std"] }
+compact_str = { version = "0.10", default-features = false, features = ["std"] }
+# Compressing finished message log files (turbojet's `gzip` feature), without C code.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+metrics = "0.25"
+# Only the HTTP /metrics listener: the default push-gateway client pulls in aws-lc-rs.
+metrics-exporter-prometheus = { version = "0.19", default-features = false, features = ["http-listener"] }
+metrics-util = { version = "0.21", default-features = false, features = ["debugging"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+roxmltree = "0.21"
+# The SQL stores (turbojet-sql); backends are its features.
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio"] }
+rust_decimal = { version = "1", default-features = false, features = ["std"] }
+# Session configuration files (turbojet-config).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+# rustls on aws-lc-rs, which builds AWS-LC with a C compiler (and cmake, on a target it has no
+# pregenerated bindings for). From 0.23.48 its key exchange is post-quantum first (X25519MLKEM768),
+# and ring, without one, deprecated.
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "aws_lc_rs", "tls12"] }
+rustls = { version = "0.23.48", default-features = false }
+x509-parser = { version = "0.18", default-features = false }
+p12-keystore = "=0.3.2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tempfile = "3"
+# Parses generated docs as rustdoc does, in turbojet-codegen's tests.
+pulldown-cmark = { version = "0.13", default-features = false }
+turbojet = { version = "0.14.0", path = "crates/turbojet" }
+turbojet-dictionary = { version = "0.14.0", path = "crates/turbojet-dictionary" }
+turbojet-message = { version = "0.14.0", path = "crates/turbojet-message" }
+turbojet-replica = { version = "0.14.0", path = "crates/turbojet-replica" }
+# Path only: turbojet dev-depends on them, and a version would force them onto crates.io first.
+turbojet-config = { path = "crates/turbojet-config" }
+turbojet-fix = { path = "crates/turbojet-fix" }

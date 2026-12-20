@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo test *)",
+      "Bash(cargo clippy *)",
+      "Bash(cargo bench *)",
+      "Bash(cargo build *)",
+      "Bash(cargo check *)",
+      "Bash(cargo doc *)",
+      "Bash(cargo fmt --all --check)",
+      "Bash(cargo +1.94 test *)",
+      "Bash(scripts/check.sh)",
+      "Bash(scripts/check.sh *)",
+      "Bash(rustup toolchain list)",
+      "Bash(command grep *)",
+      "Bash(command ls *)",
+      "Bash(scripts/sim.sh *)",
+      "Bash(cargo tree *)",
+      "Bash(cargo deny check *)",
+      "Bash(sysctl -n *)",
+      "Bash(scripts/nightly.sh)",
+      "Bash(scripts/nightly.sh *)",
+      "Bash(scripts/github-release.sh --dry-run *)",
+      "Bash(cargo metadata *)",
+      "Bash(cargo info *)",
+      "Bash(nm *)",
+      "Bash(objdump *)"
+    ]
+  }
+}

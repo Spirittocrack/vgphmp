@@ -1,0 +1,18 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "turbojet-acceptance"
+description = "Session-level acceptance tests: QuickFIX's scripted FIX session scenarios, run against Turbojet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+jiff.workspace = true
+turbojet = { workspace = true, features = ["validation"] }
+turbojet-dictionary.workspace = true
+
+[lints]
+workspace = true
